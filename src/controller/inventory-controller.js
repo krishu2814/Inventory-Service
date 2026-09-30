@@ -1,4 +1,5 @@
 import InventoryService from "../service/inventory-service.js";
+import { NotFoundError } from "../utils/errors/app-error.js";
 
 class InventoryController {
   constructor() {
@@ -6,7 +7,7 @@ class InventoryController {
   }
 
   // CREATE INVENTORY
-  async createInventory(req, res) {
+  async createInventory(req, res, next) {
     try {
       const inventory = await this.inventoryService.createInventory(req.body);
 
@@ -17,29 +18,19 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 
   // GET INVENTORY
-  async getInventoryByProductId(req, res) {
+  async getInventoryByProductId(req, res, next) {
     try {
       const inventory = await this.inventoryService.getInventoryByProductId(
         req.params.productId,
       );
 
       if (!inventory) {
-        return res.status(404).json({
-          success: false,
-          message: "Inventory not found",
-          data: {},
-          err: {},
-        });
+        return next(new NotFoundError("Inventory not found"));
       }
 
       return res.status(200).json({
@@ -49,17 +40,12 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 
   // RESERVE STOCK
-  async reserveStock(req, res) {
+  async reserveStock(req, res, next) {
     try {
       const inventory = await this.inventoryService.reserveStock(
         req.params.productId,
@@ -73,17 +59,12 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 
   // RELEASE STOCK
-  async releaseStock(req, res) {
+  async releaseStock(req, res, next) {
     try {
       const inventory = await this.inventoryService.releaseStock(
         req.params.productId,
@@ -97,17 +78,12 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 
   // CONFIRM STOCK
-  async confirmStock(req, res) {
+  async confirmStock(req, res, next) {
     try {
       const inventory = await this.inventoryService.confirmStock(
         req.params.productId,
@@ -121,17 +97,12 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 
   // INCREASE STOCK
-  async increaseStock(req, res) {
+  async increaseStock(req, res, next) {
     try {
       const inventory = await this.inventoryService.increaseStock(
         req.params.productId,
@@ -145,12 +116,7 @@ class InventoryController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: error,
-      });
+      return next(error);
     }
   }
 }

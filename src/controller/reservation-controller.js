@@ -1,4 +1,5 @@
 import ReservationService from "../service/reservation-service.js";
+import { NotFoundError } from "../utils/errors/app-error.js";
 
 class ReservationController {
   constructor() {
@@ -6,7 +7,7 @@ class ReservationController {
   }
 
   // CREATE RESERVATION
-  async createReservation(req, res) {
+  async createReservation(req, res, next) {
     try {
       const reservation = await this.reservationService.createReservation(
         req.body,
@@ -20,31 +21,19 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      console.error("Error creating reservation:", error);
-
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // GET RESERVATION BY ID
-  async getReservationById(req, res) {
+  async getReservationById(req, res, next) {
     try {
       const reservation = await this.reservationService.getReservationById(
         req.params.reservationId,
       );
 
       if (!reservation) {
-        return res.status(404).json({
-          success: false,
-          message: "Reservation not found",
-          data: {},
-          err: {},
-        });
+        return next(new NotFoundError("Reservation not found"));
       }
 
       return res.status(200).json({
@@ -54,29 +43,19 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // GET RESERVATION BY ORDER ID
-  async getReservationByOrderId(req, res) {
+  async getReservationByOrderId(req, res, next) {
     try {
       const reservation = await this.reservationService.getReservationByOrderId(
         req.params.orderId,
       );
 
       if (!reservation) {
-        return res.status(404).json({
-          success: false,
-          message: "Reservation not found",
-          data: {},
-          err: {},
-        });
+        return next(new NotFoundError("Reservation not found"));
       }
 
       return res.status(200).json({
@@ -86,17 +65,12 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // GET RESERVATIONS BY USER
-  async getReservationsByUserId(req, res) {
+  async getReservationsByUserId(req, res, next) {
     try {
       const reservations =
         await this.reservationService.getReservationsByUserId(
@@ -110,17 +84,12 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // CONFIRM RESERVATION
-  async confirmReservation(req, res) {
+  async confirmReservation(req, res, next) {
     try {
       const reservation = await this.reservationService.confirmReservation(
         req.params.reservationId,
@@ -133,17 +102,12 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // RELEASE RESERVATION
-  async releaseReservation(req, res) {
+  async releaseReservation(req, res, next) {
     try {
       const reservation = await this.reservationService.releaseReservation(
         req.params.reservationId,
@@ -156,17 +120,12 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // CANCEL RESERVATION
-  async cancelReservation(req, res) {
+  async cancelReservation(req, res, next) {
     try {
       const reservation = await this.reservationService.cancelReservation(
         req.params.reservationId,
@@ -179,17 +138,12 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      return res.status(400).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 
   // CLEANUP EXPIRED RESERVATIONS (MANUAL / TRIGGER)
-  async cleanupExpiredReservations(req, res) {
+  async cleanupExpiredReservations(req, res, next) {
     try {
       const maxAgeMinutes = req.body.maxAgeMinutes !== undefined ? Number(req.body.maxAgeMinutes) : 15;
       const result = await this.reservationService.cleanupExpiredReservations(maxAgeMinutes);
@@ -201,13 +155,7 @@ class ReservationController {
         err: {},
       });
     } catch (error) {
-      console.error("Error during manual expired reservations cleanup:", error);
-      return res.status(500).json({
-        success: false,
-        message: error.message,
-        data: {},
-        err: {},
-      });
+      return next(error);
     }
   }
 }
