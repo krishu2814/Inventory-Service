@@ -22,6 +22,12 @@ const inventorySchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+
+    processedRefundIds: [
+      {
+        type: String,
+      },
+    ],
   },
   {
     timestamps: true,

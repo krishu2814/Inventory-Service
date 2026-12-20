@@ -9,6 +9,7 @@ import OrderCancelledConsumer from "./consumer/order-cancelled-consumer.js";
 import ProductCreatedConsumer from "./consumer/product-created-consumer.js";
 import ProductDeletedConsumer from "./consumer/product-deleted-consumer.js";
 import PaymentFailedConsumer from "./consumer/payment-failed-consumer.js";
+import RefundProcessedConsumer from "./consumer/refund-processed-consumer.js";
 import ReservationExpiryJob from "./jobs/reservation-expiry-job.js";
 
 import correlationMiddleware from "./middleware/correlation-middleware.js";
@@ -49,6 +50,10 @@ const setUpAndStartServer = async () => {
   // Start PAYMENT_FAILED consumer
   const paymentFailedConsumer = new PaymentFailedConsumer();
   await paymentFailedConsumer.start();
+
+  // Start REFUND_PROCESSED restock consumer (non-damaged items only, idempotent)
+  const refundProcessedConsumer = new RefundProcessedConsumer();
+  await refundProcessedConsumer.start();
 
   // Start PRODUCT_CREATED consumer
   const productCreatedConsumer = new ProductCreatedConsumer();

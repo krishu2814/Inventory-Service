@@ -81,6 +81,22 @@ class InventoryRepository {
     );
   }
 
+  async restockIfUnprocessed(productId, quantity, refundKey) {
+    return await Inventory.findOneAndUpdate(
+      {
+        productId,
+        processedRefundIds: { $ne: refundKey },
+      },
+      {
+        $inc: { quantity },
+        $addToSet: { processedRefundIds: refundKey },
+      },
+      {
+        returnDocument: "after",
+      },
+    );
+  }
+
   async deleteInventoryByProductId(productId) {
     return await Inventory.findOneAndDelete({ productId });
   }
