@@ -107,6 +107,9 @@ class InventoryController {
       const inventory = await this.inventoryService.increaseStock(
         req.params.productId,
         Number(req.body.quantity),
+        {
+          correlationId: req.correlationId || req.headers["x-correlation-id"],
+        },
       );
 
       return res.status(200).json({

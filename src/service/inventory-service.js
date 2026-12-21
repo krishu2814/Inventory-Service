@@ -1,11 +1,14 @@
 import InventoryRepository from "../repository/inventory-repository.js";
 import ProductClient from "../clients/product-client.js";
 import mongoose from "mongoose";
+import { publishEvent } from "../config/rabbitmq.js";
+import { publishIfRestockedFromZero } from "../utils/restock-event.js";
 
 class InventoryService {
-  constructor() {
-    this.inventoryRepository = new InventoryRepository();
-    this.productClient = new ProductClient();
+  constructor({ inventoryRepository, productClient, publishFn } = {}) {
+    this.inventoryRepository = inventoryRepository || new InventoryRepository();
+    this.productClient = productClient || new ProductClient();
+    this.publishFn = publishFn || publishEvent;
   }
 
   // CREATE INVENTORY
@@ -131,10 +134,15 @@ class InventoryService {
   }
 
   // INCREASE STOCK
-  async increaseStock(productId, quantity) {
+  async increaseStock(productId, quantity, options = {}) {
     try {
       this.validateProductId(productId);
       this.validateQuantity(quantity);
+
+      const before = await this.inventoryRepository.getInventoryByProductId(productId);
+      if (!before) {
+        throw new Error("Inventory not found");
+      }
 
       const inventory = await this.inventoryRepository.increaseStock(
         productId,
@@ -144,6 +152,15 @@ class InventoryService {
       if (!inventory) {
         throw new Error("Inventory not found");
       }
+
+      await publishIfRestockedFromZero({
+        before,
+        after: inventory,
+        productId,
+        source: options.source || "MANUAL_STOCK_INCREASE",
+        correlationId: options.correlationId,
+        publishFn: this.publishFn,
+      });
 
       return this.formatInventory(inventory);
     } catch (error) {
